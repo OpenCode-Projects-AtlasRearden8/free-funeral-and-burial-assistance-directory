@@ -1,0 +1,6 @@
+Problem: A family in Indiana loses a parent unexpectedly and is quoted $9,000 to $12,000 for a funeral while lacking the full amount; they do not know that township poor-relief burial help, Social Security's lump-sum death payment, and VA burial benefits may apply to them.
+Who: Grieving U.S. families and caregivers with limited savings, especially older adults on fixed incomes, veterans' survivors, and people who are arranging a funeral for the first time.
+Today: They call funeral homes, county offices, and churches one by one, rely on word of mouth, or put the balance on a credit card; the information is scattered across federal, state, county, and nonprofit websites and scam callers target them while they are vulnerable.
+Alternatives: 1) Funeral home price lists and general funeral-planning checklists, which focus on arranging a service rather than finding aid. 2) Government benefit pages from the VA, SSA, and state agencies, which are authoritative but fragmented and written in program-specific language.
+Why this wins: One calm, printable, plain-English directory that gathers federal, state and county, and nonprofit help in one place, with eligibility, documents needed, region, application steps, a printable checklist, a scam-awareness page, and a repeatable link-check routine.
+VERDICT: BUILD
