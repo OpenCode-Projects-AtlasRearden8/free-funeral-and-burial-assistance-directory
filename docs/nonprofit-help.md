@@ -99,7 +99,7 @@ Official page: [St. Vincent de Paul find help](https://www.svdpusa.org/find-help
 
 **Region:** United States, through local Jewish Federations and social service agencies
 
-**Eligibility:** Local Jewish Federations and Jewish family service agencies may offer emergency financial assistance, case management, and referrals. Some communities have a specific burial fund or a chevra kadisha (burial society) that helps with funeral costs. Rules vary by community.
+**Eligibility:** Local Jewish Federations and Jewish family service agencies may offer emergency financial assistance, case management, and referrals. Some communities have a specific burial fund, and a chevra kadisha (burial society) may help with burial arrangements. Rules vary by community.
 
 **Documents:** Photo ID, proof of address, proof of income, the death certificate, and a funeral estimate or invoice. The agency may ask about the deceased person's Jewish affiliation and family circumstances.
 
