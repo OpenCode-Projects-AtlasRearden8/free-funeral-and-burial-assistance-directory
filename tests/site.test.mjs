@@ -9,6 +9,7 @@ import {
   collectFiles,
   extractLinks,
 } from "../scripts/check-links.mjs";
+import { checkSite, guideOrder, renderSite } from "../scripts/build-site.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -33,6 +34,15 @@ test("required files exist", () => {
     "docs/scam-awareness.md",
     "docs/link-verification.md",
     "docs/sources.md",
+    "guides/start-here.html",
+    "guides/federal-help.html",
+    "guides/state-and-county-help.html",
+    "guides/nonprofit-help.html",
+    "guides/documents-checklist.html",
+    "guides/scam-awareness.html",
+    "guides/link-verification.html",
+    "guides/sources.html",
+    "scripts/build-site.mjs",
     "scripts/check-links.mjs",
     "tests/site.test.mjs",
   ];
@@ -61,15 +71,39 @@ test("LICENSE uses the exact required copyright line", () => {
   assert.ok(license.includes("Permission is hereby granted"));
 });
 
-test("README has a Usage section, copy-paste commands, and credit", () => {
+test("README has quick-start commands, build steps, and credit", () => {
   const readme = read("README.md");
-  assert.match(readme, /^## Usage$/m);
+  assert.match(readme, /^## Quick start$/m);
+  assert.match(readme, /npm run build/);
+  assert.match(readme, /npm run check:build/);
   assert.match(readme, /npm test/);
   assert.match(readme, /node scripts\/check-links\.mjs --online/);
   assert.match(readme, /python3 -m http\.server 8080/);
+  assert.match(readme, /guides\/start-here\.html/);
   assert.match(readme, /Asdale Dynamics, LLC/);
   assert.match(readme, /MIT License/);
   assert.match(readme, /^## Disclaimer$/m);
+});
+
+test("generated guide pages match their Markdown sources", () => {
+  const { files, stale } = checkSite(root);
+  const expected = guideOrder.map((slug) => `guides/${slug}.html`).sort();
+
+  assert.deepEqual([...files.keys()].sort(), expected);
+  assert.deepEqual(stale, [], `stale guide pages: ${stale.join(", ")}`);
+  assert.equal(renderSite(root).size, guideOrder.length);
+
+  for (const [relativePath, html] of files) {
+    assert.match(html, /^<!doctype html>/i, `${relativePath} needs a doctype`);
+    assert.match(html, /<html lang="en">/, `${relativePath} needs a language`);
+    assert.match(html, /<title>.+<\/title>/, `${relativePath} needs a title`);
+    assert.match(html, /assets\/style\.css/, `${relativePath} needs the stylesheet`);
+    assert.match(html, /<main id="main">/, `${relativePath} needs the main landmark`);
+    assert.match(html, /class="guide"/, `${relativePath} needs the guide article`);
+    assert.match(html, /Print this guide/, `${relativePath} needs a print action`);
+    assert.doesNotMatch(html, /<script\s+src=/i, `${relativePath} should not load scripts`);
+    assert.doesNotMatch(html, /google-analytics|googletagmanager/i, `${relativePath} should not track`);
+  }
 });
 
 test("the guides are substantive", () => {
@@ -165,12 +199,14 @@ test("the scam pages cover the main warnings and reporting links", () => {
     assert.match(text, /ReportFraud\.ftc\.gov/);
     assert.match(text, /IdentityTheft\.gov/);
   }
-  assert.match(html, /docs\/scam-awareness\.md/);
+  assert.match(html, /guides\/scam-awareness\.html/);
 });
 
 test("the link verification routine is documented and wired to the script", () => {
   const doc = read("docs/link-verification.md");
   const script = read("scripts/check-links.mjs");
+  assert.match(doc, /npm run build/);
+  assert.match(doc, /npm run check:build/);
   assert.match(doc, /node scripts\/check-links\.mjs/);
   assert.match(doc, /--online/);
   assert.match(doc, /exit code/i);

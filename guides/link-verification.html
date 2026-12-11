@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A directory for grieving families is only useful if the links work. Government pages move. Programs close. A phone number gets reassigned. This project...">
+  <title>Link Verification Routine | Free Funeral &amp; Burial Assistance Directory</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="../index.html">Asdale <span>Dynamics</span>, LLC</a>
+        <a href="start-here.html">Start here</a>
+        <a href="federal-help.html">Federal help</a>
+        <a href="state-and-county-help.html">State &amp; county</a>
+        <a href="nonprofit-help.html">Nonprofit help</a>
+        <a href="../checklist.html">Printable checklist</a>
+        <a href="../scams.html">Scam awareness</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <article class="guide">
+<h1 id="link-verification-routine">Link Verification Routine</h1>
+<p class="guide-meta">Free guide from Asdale Dynamics, LLC · Last reviewed December 2026 · General education, not legal or financial advice.</p>
+<nav class="toc no-print" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul><li><a href="#what-the-routine-checks">What the routine checks</a></li><li><a href="#rebuild-the-static-guides">Rebuild the static guides</a></li><li><a href="#run-the-local-check">Run the local check</a></li><li><a href="#run-the-online-check">Run the online check</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#the-monthly-routine">The monthly routine</a></li><li><a href="#what-to-do-when-a-link-breaks">What to do when a link breaks</a></li><li><a href="#how-to-add-a-source">How to add a source</a></li><li><a href="#what-not-to-add">What not to add</a></li><li><a href="#a-note-about-phone-numbers">A note about phone numbers</a></li><li><a href="#a-note-about-pdfs">A note about PDFs</a></li><li><a href="#how-the-test-suite-helps">How the test suite helps</a></li><li><a href="#a-simple-maintenance-log">A simple maintenance log</a></li></ul>
+      </nav>
+<p>A directory for grieving families is only useful if the links work. Government pages move. Programs close. A phone number gets reassigned. This project includes a small link-checking routine that runs with Node.js and has no third-party dependencies. It checks every local link first, then can check the official external sites when you ask it to.</p>
+<p>This page is general education, not legal or financial advice. It is a maintenance routine for the directory, not a substitute for confirming a program with the agency.</p>
+<h2 id="what-the-routine-checks">What the routine checks</h2>
+<p>The script reads every Markdown and HTML file in the project and extracts links. It checks:</p>
+<ul>
+<li>every relative link to another file in this project;</li>
+<li>every link to an image, stylesheet, or script file in this project;</li>
+<li>every external web address when the online mode is turned on.</li>
+</ul>
+<p>It ignores email links, telephone links, and page anchors that point within the same page.</p>
+<h2 id="rebuild-the-static-guides">Rebuild the static guides</h2>
+<p>The Markdown files in <code>docs/</code> are the source for the HTML guide pages in <code>guides/</code>. After changing a guide, rebuild the site:</p>
+<pre><code class="language-bash">npm run build</code></pre>
+<p>Then confirm that the committed HTML matches the Markdown:</p>
+<pre><code class="language-bash">npm run check:build</code></pre>
+<p>The build uses only Node.js built-ins. It does not fetch anything from the network. If the check reports stale pages, run <code>npm run build</code> and include the regenerated <code>guides/*.html</code> files with your change.</p>
+<h2 id="run-the-local-check">Run the local check</h2>
+<p>From the project folder, run:</p>
+<pre><code class="language-bash">node scripts/check-links.mjs</code></pre>
+<p>This works offline. It confirms that every local link points to a file that exists. It does not open a browser and it does not need an internet connection.</p>
+<p>You can also run it through npm:</p>
+<pre><code class="language-bash">npm run check:links</code></pre>
+<h2 id="run-the-online-check">Run the online check</h2>
+<p>To check the official external websites too, run:</p>
+<pre><code class="language-bash">node scripts/check-links.mjs --online</code></pre>
+<p>The online check makes a request to each unique external address with a short timeout. It reports:</p>
+<ul>
+<li><strong>OK</strong> for a successful response;</li>
+<li><strong>BLOCKED</strong> when a site refuses automated requests but is likely reachable in a browser;</li>
+<li><strong>BROKEN</strong> for a missing page or a server error that needs attention.</li>
+</ul>
+<p>Some official sites block automated requests. A BLOCKED result is a prompt to open the link in a browser, not proof that the page is gone. A BROKEN result should be researched and fixed.</p>
+<p>You can run the same check through npm:</p>
+<pre><code class="language-bash">npm run check:links:online</code></pre>
+<h2 id="exit-codes">Exit codes</h2>
+<ul>
+<li><code>0</code>: all links that were checked are fine.</li>
+<li><code>1</code>: at least one local link is broken, or at least one external link is broken in online mode.</li>
+</ul>
+<p>An exit code of 1 is useful in automation, but this project does not include any hosted workflow. Run the check yourself before you publish or share a new version.</p>
+<h2 id="the-monthly-routine">The monthly routine</h2>
+<p>Once a month, or before you share the directory with a new group:</p>
+<ol>
+<li>Open a terminal in the project folder.</li>
+<li>Run <code>npm run build</code> to regenerate the HTML guides from the Markdown source.</li>
+<li>Run <code>npm test</code> to confirm the content, generated guides, and local links.</li>
+<li>Run <code>node scripts/check-links.mjs --online</code> to check the official sites.</li>
+<li>Open any BLOCKED links in a browser and confirm the page still exists.</li>
+<li>Open any BROKEN links, find the current official page, and update the link in every file where it appears.</li>
+<li>Run <code>npm run build</code> again, then <code>npm test</code>, and confirm both pass.</li>
+<li>Commit the Markdown change and the regenerated guide pages with a short message such as <code>Update VA burial link</code>.</li>
+</ol>
+<h2 id="what-to-do-when-a-link-breaks">What to do when a link breaks</h2>
+<p>Start with the agency, not a search engine. If a VA page moved, go to <a href="https://www.va.gov/">va.gov</a> and search for the program name. If a state page moved, go to the state's official website and search for &quot;burial assistance&quot; or &quot;indigent burial.&quot; If a county page moved, search the county's official domain.</p>
+<p>When you find the new page, check three things:</p>
+<ol>
+<li>It is on an official domain, such as <code>.gov</code>, a state <code>.us</code> site, or the organization's own domain.</li>
+<li>The program described is the same one, not a news article or a third-party summary.</li>
+<li>The eligibility, documents, and steps still match what this directory says.</li>
+</ol>
+<p>Update the link and the text if the program changed. Do not leave an old amount or deadline in place just because the link works.</p>
+<h2 id="how-to-add-a-source">How to add a source</h2>
+<p>Use this pattern in the Markdown files:</p>
+<pre><code class="language-markdown">Official page: [VA burial allowance](https://www.va.gov/burials-memorials/veterans-burial-allowance/)</code></pre>
+<p>Then add the source to the <a href="sources.html">sources page</a> with:</p>
+<ul>
+<li>the organization name;</li>
+<li>what the source supports;</li>
+<li>the official link;</li>
+<li>the month and year you reviewed it.</li>
+</ul>
+<p>Prefer primary sources. A county page is better than a blog post. A state Medicaid page is better than a news story. If you must use a secondary source, say so and link to the primary source as well.</p>
+<h2 id="what-not-to-add">What not to add</h2>
+<p>Do not add:</p>
+<ul>
+<li>a link that requires a login to view basic information;</li>
+<li>a phone number that is not published by the agency;</li>
+<li>a PDF that is not on an official domain unless it is the only source;</li>
+<li>personal information about a family or a funeral home;</li>
+<li>an affiliate link, referral code, or tracking parameter;</li>
+<li>a shortened link that hides the destination.</li>
+</ul>
+<h2 id="a-note-about-phone-numbers">A note about phone numbers</h2>
+<p>Phone numbers change more often than web pages. When you update a program, call the number or check the agency's contact page. If the number is wrong, update it in every file. Do not add a number you found only in a search result snippet.</p>
+<h2 id="a-note-about-pdfs">A note about PDFs</h2>
+<p>Many state and county programs publish forms as PDFs. A PDF can be moved or replaced. If the PDF is the official application, link to the page that hosts it when possible, and mention the form number in the text. That way, if the PDF link changes, a reader can still search for the form.</p>
+<h2 id="how-the-test-suite-helps">How the test suite helps</h2>
+<p>The test suite runs the local link check as part of <code>npm test</code>. It also checks that:</p>
+<ul>
+<li>the required pages exist;</li>
+<li>the generated HTML guides match the Markdown source;</li>
+<li>the printable checklist has the expected sections;</li>
+<li>the directory has enough substantive content;</li>
+<li>the license and credit lines are present;</li>
+<li>no unfinished markers were left in the content.</li>
+</ul>
+<p>The test suite does not check external links, because tests must pass without an internet connection. That is why the online check is a separate command.</p>
+<h2 id="a-simple-maintenance-log">A simple maintenance log</h2>
+<p>Keep a short note at the bottom of the <a href="sources.html">sources page</a> when you review the directory. For example:</p>
+<blockquote><p>Reviewed December 2026. Confirmed FEMA COVID-19 program closure, VA Form 21P-530EZ, and Social Security lump-sum payment page.</p></blockquote>
+<p>This helps the next person know when the information was last checked.</p>
+<hr>
+<p>This page is general education, not legal or financial advice. Confirm program details with the agency handling your case.</p>
+      </article>
+      <div class="guide-actions no-print">
+        <button class="button" type="button" onclick="window.print()">Print this guide</button>
+        <a class="button secondary" href="../index.html">Back to the directory</a>
+        <a class="button secondary" href="../docs/link-verification.md">Markdown source</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Free Funeral &amp; Burial Assistance Directory</strong> by Asdale Dynamics, LLC.</p>
+      <p>Copyright (c) 2026 Asdale Dynamics, LLC. Released under the MIT License.</p>
+      <p>General education, not legal or financial advice. Confirm program details with the agency handling your case.</p>
+      <p><a href="../index.html">Home</a> · <a href="sources.html">Sources</a> · <a href="link-verification.html">Link verification</a> · <a href="../README.md">README</a></p>
+    </div>
+  </footer>
+</body>
+</html>

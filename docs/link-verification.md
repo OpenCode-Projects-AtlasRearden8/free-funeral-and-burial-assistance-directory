@@ -14,6 +14,22 @@ The script reads every Markdown and HTML file in the project and extracts links.
 
 It ignores email links, telephone links, and page anchors that point within the same page.
 
+## Rebuild the static guides
+
+The Markdown files in `docs/` are the source for the HTML guide pages in `guides/`. After changing a guide, rebuild the site:
+
+```bash
+npm run build
+```
+
+Then confirm that the committed HTML matches the Markdown:
+
+```bash
+npm run check:build
+```
+
+The build uses only Node.js built-ins. It does not fetch anything from the network. If the check reports stale pages, run `npm run build` and include the regenerated `guides/*.html` files with your change.
+
 ## Run the local check
 
 From the project folder, run:
@@ -64,12 +80,13 @@ An exit code of 1 is useful in automation, but this project does not include any
 Once a month, or before you share the directory with a new group:
 
 1. Open a terminal in the project folder.
-2. Run `npm test` to confirm the content and local links.
-3. Run `node scripts/check-links.mjs --online` to check the official sites.
-4. Open any BLOCKED links in a browser and confirm the page still exists.
-5. Open any BROKEN links, find the current official page, and update the link in every file where it appears.
-6. Run `npm test` again and confirm it passes.
-7. Commit the change with a short message such as `Update VA burial link`.
+2. Run `npm run build` to regenerate the HTML guides from the Markdown source.
+3. Run `npm test` to confirm the content, generated guides, and local links.
+4. Run `node scripts/check-links.mjs --online` to check the official sites.
+5. Open any BLOCKED links in a browser and confirm the page still exists.
+6. Open any BROKEN links, find the current official page, and update the link in every file where it appears.
+7. Run `npm run build` again, then `npm test`, and confirm both pass.
+8. Commit the Markdown change and the regenerated guide pages with a short message such as `Update VA burial link`.
 
 ## What to do when a link breaks
 
@@ -124,6 +141,7 @@ Many state and county programs publish forms as PDFs. A PDF can be moved or repl
 The test suite runs the local link check as part of `npm test`. It also checks that:
 
 - the required pages exist;
+- the generated HTML guides match the Markdown source;
 - the printable checklist has the expected sections;
 - the directory has enough substantive content;
 - the license and credit lines are present;
